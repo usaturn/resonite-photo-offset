@@ -1,0 +1,52 @@
+module SessionController
+// InitialUser is captured by bootstrap and is independent of avatar/settings lifetime.
+// All mutable ports are non-driven synchronized fixture state. Only the initial local user writes.
+in InitialUser: FrooxEngine.User
+in SourceRef: FrooxEngine.SyncRef<FrooxEngine.Slot>
+in Baseline: FrooxEngine.Slot
+in Replacement: FrooxEngine.Slot
+in SettingsValid: bool
+in Enabled: bool
+in Distance: float
+in ModeOK: bool
+in Stop: bool
+in Status: string mutable
+in BeforeRef: FrooxEngine.Slot mutable
+in AfterRef: FrooxEngine.Slot mutable
+in CleanupAllowed: bool mutable
+where {
+    _owner = InitialUser;
+    _current = ReferenceTarget<FrooxEngine.Slot>(Reference=SourceRef);
+    _variable = ReferenceAsVariable<FrooxEngine.Slot>(Reference=SourceRef);
+    _want = not Stop and SettingsValid and Enabled and ModeOK and Distance > 0.0 and Distance <= 0.30;
+    _markFailure = if Status != "RESTORE_FAILED" then Status <- "RESTORE_FAILED";
+    _failure = if CleanupAllowed then (switch (CleanupAllowed <- false) | OnWritten |> _markFailure) else _markFailure;
+    // A later update performs the read-back; OnWritten alone never authorizes cleanup.
+    _restore = switch (BeforeRef <- _current)
+        | OnWritten |> switch (_variable <- Baseline)
+            | OnWritten |> (if Status != "RESTORE_PENDING" then Status <- "RESTORE_PENDING")
+            | OnFail |> _failure;
+    _apply = switch (BeforeRef <- _current)
+        | OnWritten |> switch (_variable <- Replacement)
+            | OnWritten |> (if Status != "APPLY_PENDING" then Status <- "APPLY_PENDING")
+            | OnFail |> (if Status != "APPLY_FAILED" then Status <- "APPLY_FAILED");
+    _restored = switch (AfterRef <- _current)
+        | OnWritten |> switch (CleanupAllowed <- Stop)
+            | OnWritten |> (if Status != "RESTORED" then Status <- "RESTORED");
+    _applied = switch (AfterRef <- _current)
+        | OnWritten |> (if Status != "APPLIED" then Status <- "APPLIED");
+    _clearAndApply = switch (CleanupAllowed <- false) | OnWritten |> _apply;
+    _clearAndRestore = switch (CleanupAllowed <- false) | OnWritten |> _restore;
+    _confirmApplied = if Status != "APPLIED" then _applied;
+    _applyOrConfirm = if _current == Baseline then _clearAndApply else _confirmApplied;
+    _wanted = if IsNull<FrooxEngine.Slot>(Instance=Baseline) or IsNull<FrooxEngine.Slot>(Instance=Replacement) then _failure else _applyOrConfirm;
+    _restoreOrFail = if IsNull<FrooxEngine.Slot>(Instance=Baseline) then _failure else _clearAndRestore;
+    _confirmRestored = if Status != "RESTORED" or CleanupAllowed != Stop then _restored;
+    _unwanted = if _current == Replacement then _restoreOrFail else _confirmRestored;
+    _owned = if _want then _wanted else _unwanted;
+    _markConflict = if Status != "CONFLICT" then Status <- "CONFLICT";
+    _conflict = if CleanupAllowed then (switch (CleanupAllowed <- false) | OnWritten |> _markConflict) else _markConflict;
+    _available = if _current != Baseline and _current != Replacement then _conflict else _owned;
+    _tick = if IsNull<FrooxEngine.SyncRef<FrooxEngine.Slot>>(Instance=SourceRef) or IsNull<FrooxEngine.Slot>(Instance=Baseline) or IsNull<FrooxEngine.Slot>(Instance=Replacement) then _failure else _available;
+    LocalUpdate(OnUpdate=if IsLocalUser(User=_owner) then _tick);
+}

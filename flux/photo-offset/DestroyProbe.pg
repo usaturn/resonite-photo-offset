@@ -1,0 +1,13 @@
+module DestroyProbe
+in Source: FrooxEngine.Slot mutable
+in Baseline: FrooxEngine.Slot
+in Replacement: FrooxEngine.Slot
+in After: FrooxEngine.Slot mutable
+in Success: bool mutable
+where {
+ OnDestroying(Trigger=if Source == Replacement and not IsNull<FrooxEngine.Slot>(Instance=Baseline) then impulse {
+  bind _write = (Source <- Baseline).OnWritten;
+  bind _read = (After <- Source).OnWritten;
+  Success <- Source == Baseline;
+ });
+}

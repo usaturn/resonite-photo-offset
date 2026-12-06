@@ -1,0 +1,13 @@
+[project]
+name = "tools"
+version = "0.1.0"
+description = "Tools for Resonite built with ResoLoop, ProtoFlux, and Blender"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,24 @@
+module NativeMode
+in InitialUser: FrooxEngine.User
+in TimerField: FrooxEngine.IValue<bool>
+in Preview: FrooxEngine.Slot
+in View: FrooxEngine.Slot
+in Distance: float
+out ModeOK: bool
+out Offset: float3
+where {
+    _mode = UserActiveViewTargettingController(User=InitialUser);
+    _first = ObjectCast<FrooxEngine.IViewTargettingController,FrooxEngine.FirstPersonTargettingController>(Input=_mode);
+    _timer = ValueSource<bool>(Source=asDrivenGlobal(TimerField));
+    _userRoot = UserUserRoot(User=InitialUser);
+    _scale = UserRootGlobalScale(UserRoot=_userRoot);
+    _validScale = not IsNull<FrooxEngine.UserRoot>(Instance=_userRoot) and _scale > 0.0 and not IsNaN_Float(Value=_scale) and not IsInfinity_Float(Value=_scale);
+    ModeOK = not IsNull<FrooxEngine.User>(Instance=InitialUser) and not IsNull<FrooxEngine.IValue<bool>>(Instance=TimerField) and not IsNull<FrooxEngine.FirstPersonTargettingController>(Instance=_first) and not UserVR_Active(User=InitialUser) and not _timer and _validScale;
+    _safeDistance = if Distance >= 0.0 and Distance <= 0.30 then Distance else 0.0;
+    // Scale nominal meters by the current user root, not the avatar's local size.
+    _worldDistance = if _validScale then _safeDistance * _scale else 0.0;
+    // Match PhotoCaptureManager's World.LocalUserViewRotation, not the body View Slot.
+    // Capture displacement is the negative of the Preview-transformed Offset.
+    _back = Mul_FloatQ_Float3(A=ViewRotation(),B=Pack_Float3(X=0.0,Y=0.0,Z=0.0 - _worldDistance));
+    Offset = GlobalVectorToLocal(Instance=Preview,GlobalVector=_back);
+}

@@ -1,0 +1,7 @@
+module SettingsPresentation
+// Local derived presentation; never writes either saved setting.
+in Distance: float
+out Centimeters: float
+where {
+    Centimeters = Distance * 100.0;
+}

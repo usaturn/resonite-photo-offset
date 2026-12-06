@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1",
+  "projectDirectory": ".",
+  "worldState": "../../.resoloop/state/photo-offset-native.json",
+  "parent": "$slot:native-root",
+  "deployState": "../../.resoloop/flux-state/photo-offset-native.json",
+  "modules": [
+    {
+      "name": "InitialUser",
+      "source": "InitialUser.pg",
+      "module": "InitialUser",
+      "dependsOn": [],
+      "bindings": {
+        "OwnerRoot": {
+          "target": "$member:owner-root.Reference",
+          "mode": "source"
+        },
+        "Captured": {
+          "target": "$member:initial-user.Reference",
+          "mode": "source"
+        }
+      }
+    },
+    {
+      "name": "NativeMode",
+      "source": "NativeMode.pg",
+      "module": "NativeMode",
+      "dependsOn": [
+        "InitialUser"
+      ],
+      "bindings": {
+        "InitialUser": {
+          "target": "$member:initial-user.Reference",
+          "mode": "source"
+        },
+        "TimerField": {
+          "target": "$member:timer.Reference",
+          "mode": "source"
+        },
+        "Preview": {
+          "target": "$member:preview.Reference",
+          "mode": "source"
+        },
+        "View": {
+          "target": "$member:view.Reference",
+          "mode": "source"
+        },
+        "Distance": {
+          "target": "$member:distance.Value",
+          "mode": "source"
+        },
+        "ModeOK": {
+          "target": "$member:mode-ok.Value",
+          "mode": "drive"
+        },
+        "Offset": {
+          "target": "$member:offset.Value",
+          "mode": "drive"
+        }
+      }
+    },
+    {
+      "name": "EquippedSettings",
+      "source": "EquippedSettings.pg",
+      "module": "EquippedSettings",
+      "dependsOn": [
+        "InitialUser"
+      ],
+      "bindings": {
+        "EquippedRef": {
+          "target": "$member:equipped-ref.Reference",
+          "mode": "source"
+        },
+        "InitialUser": {
+          "target": "$member:initial-user.Reference",
+          "mode": "source"
+        },
+        "SelfRoot": {
+          "target": "$member:self-root.Reference",
+          "mode": "source"
+        },
+        "NullSlot": {
+          "target": "$member:null-slot.Reference",
+          "mode": "source"
+        },
+        "AvatarWitness": {
+          "target": "$member:avatar-witness.Reference",
+          "mode": "source"
+        },
+        "CandidateWitness": {
+          "target": "$member:candidate-witness.Reference",
+          "mode": "source"
+        },
+        "CountWitness": {
+          "target": "$member:count-witness.Value",
+          "mode": "source"
+        },
+        "Valid": {
+          "target": "$member:valid.Value",
+          "mode": "source"
+        },
+        "Distance": {
+          "target": "$member:distance.Value",
+          "mode": "source"
+        },
+        "Enabled": {
+          "target": "$member:enabled.Value",
+          "mode": "source"
+        },
+        "Run": {
+          "target": "$member:run.Value",
+          "mode": "source"
+        }
+      }
+    },
+    {
+      "name": "SessionController",
+      "source": "SessionController.pg",
+      "module": "SessionController",
+      "dependsOn": [
+        "InitialUser",
+        "NativeMode",
+        "EquippedSettings"
+      ],
+      "bindings": {
+        "InitialUser": {
+          "target": "$member:initial-user.Reference",
+          "mode": "source"
+        },
+        "SourceRef": {
+          "target": "$member:source-ref.Reference",
+          "mode": "source"
+        },
+        "Baseline": {
+          "target": "$member:baseline.Reference",
+          "mode": "source"
+        },
+        "Replacement": {
+          "target": "$member:replacement.Reference",
+          "mode": "source"
+        },
+        "SettingsValid": {
+          "target": "$member:valid.Value",
+          "mode": "source"
+        },
+        "Enabled": {
+          "target": "$member:enabled.Value",
+          "mode": "source"
+        },
+        "Distance": {
+          "target": "$member:distance.Value",
+          "mode": "source"
+        },
+        "ModeOK": {
+          "target": "$member:mode-ok.Value",
+          "mode": "source"
+        },
+        "Stop": {
+          "target": "$member:stop.Value",
+          "mode": "source"
+        },
+        "Status": {
+          "target": "$member:status.Value",
+          "mode": "source"
+        },
+        "BeforeRef": {
+          "target": "$member:before-ref.Reference",
+          "mode": "source"
+        },
+        "AfterRef": {
+          "target": "$member:after-ref.Reference",
+          "mode": "source"
+        },
+        "CleanupAllowed": {
+          "target": "$member:cleanup.Value",
+          "mode": "source"
+        }
+      }
+    }
+  ]
+}

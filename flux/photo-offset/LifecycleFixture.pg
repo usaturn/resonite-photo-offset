@@ -1,0 +1,66 @@
+module LifecycleFixture
+in OwnerRoot: FrooxEngine.Slot
+in Scenario: int
+in ScenarioSeen: int mutable
+in CleanupReady: bool
+in Source: FrooxEngine.Slot mutable
+in BaselineRef: FrooxEngine.Slot mutable
+in BaselineSlot: FrooxEngine.Slot
+in Replacement: FrooxEngine.Slot
+in NullSlot: FrooxEngine.Slot
+in Third: FrooxEngine.Slot
+in Valid: bool mutable
+in Enabled: bool mutable
+in Stop: bool mutable
+where {
+    store _last: int;
+    store _initialized: bool;
+    store _stage: int;
+    _reset = impulse {
+        bind _disable = (Enabled <- false).OnWritten;
+        bind _invalid = (Valid <- false).OnWritten;
+        bind _stop = (Stop <- false).OnWritten;
+        bind _base = (BaselineRef <- BaselineSlot).OnWritten;
+        bind _source = (Source <- BaselineSlot).OnWritten;
+        bind _valid = (Valid <- Scenario != 5 and Scenario != 0).OnWritten;
+        bind _enabled = (Enabled <- Scenario != 0).OnWritten;
+        bind _lastWritten = (_last <- Scenario).OnWritten;
+        bind _stageWritten = (_stage <- 1).OnWritten;
+        bind _initializedWritten = (_initialized <- true).OnWritten;
+        if Scenario == 0 or Scenario == 5 then ScenarioSeen <- Scenario;
+    };
+    _advance = impulse {
+        bind _stageAdvanced = (_stage <- 2).OnWritten;
+        if Scenario == 2 then impulse {
+            bind _third = (Source <- Third).OnWritten;
+            bind _off = (Enabled <- false).OnWritten;
+            ScenarioSeen <- Scenario;
+        } else if Scenario == 3 then impulse {
+            bind _lost = (Valid <- false).OnWritten;
+            ScenarioSeen <- Scenario;
+        }
+        else if Scenario == 4 then impulse {
+            bind _missing = (BaselineRef <- NullSlot).OnWritten;
+            bind _off = (Enabled <- false).OnWritten;
+            ScenarioSeen <- Scenario;
+        } else if Scenario == 8 then Stop <- true
+        else if Scenario == 6 then impulse {
+            bind _stopRequested = (Stop <- true).OnWritten;
+            ScenarioSeen <- Scenario;
+        } else if Scenario == 7 then impulse {
+            bind _disabled = (Enabled <- false).OnWritten;
+            ScenarioSeen <- Scenario;
+        } else ScenarioSeen <- Scenario;
+    };
+    _invalidate = impulse {
+        bind _lateMissing = (BaselineRef <- NullSlot).OnWritten;
+        bind _lateSourceMissing = (Source <- NullSlot).OnWritten;
+        bind _lateStage = (_stage <- 3).OnWritten;
+        ScenarioSeen <- Scenario;
+    };
+    _waiting = if _stage == 2 and Scenario == 8 and CleanupReady then _invalidate;
+    _advanceOrWait = if _stage == 1 and Source == Replacement then _advance else _waiting;
+    _tick = if not _initialized or Scenario != _last then _reset
+        else _advanceOrWait;
+    LocalUpdate(OnUpdate=if IsLocalUser(User=GetActiveUser(Instance=OwnerRoot)) then _tick);
+}

@@ -1,0 +1,7 @@
+module InitialUser
+in OwnerRoot: FrooxEngine.Slot
+in Captured: FrooxEngine.User mutable
+where {
+    _owner = GetActiveUser(Instance=OwnerRoot);
+    OnStart(OnlyHost=false,Trigger=if IsLocalUser(User=_owner) and IsNull<FrooxEngine.User>(Instance=Captured) then Captured <- _owner);
+}

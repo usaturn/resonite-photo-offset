@@ -1,0 +1,16 @@
+module NativeNegativeProbe
+in Wearer: FrooxEngine.User
+in ModuleRoot: FrooxEngine.Slot
+in Scenario: int
+in Distance: float mutable
+where {
+ store _last: int;
+ _action = if Scenario == 1 then SetSlotActiveSelf(Instance=ModuleRoot,Active=false)
+  else if Scenario == 2 then SetSlotActiveSelf(Instance=ModuleRoot,Active=true)
+  else if Scenario == 3 then Distance <- (Distance - Distance) / (Distance - Distance)
+  else if Scenario == 4 then Distance <- 0.10f;
+ LocalUpdate(OnUpdate=if IsLocalUser(User=Wearer) and Scenario != _last then impulse {
+  bind _record = (_last <- Scenario).OnWritten;
+  _action;
+ });
+}

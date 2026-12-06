@@ -1,0 +1,49 @@
+module EquippedSettings
+in EquippedRef: FrooxEngine.SyncRef<FrooxEngine.CommonAvatar.IAvatarObject>
+in InitialUser: FrooxEngine.User
+in SelfRoot: FrooxEngine.Slot
+in NullSlot: FrooxEngine.Slot
+in AvatarWitness: FrooxEngine.Slot mutable
+in CandidateWitness: FrooxEngine.Slot mutable
+in CountWitness: int mutable
+in Valid: bool mutable
+in Distance: float mutable
+in Enabled: bool mutable
+in Run: bool
+where {
+    store _candidate: FrooxEngine.Slot;
+    store _responses: int;
+    store _accepting: bool;
+    _equipped = ReferenceTarget<FrooxEngine.CommonAvatar.IAvatarObject>(Reference=EquippedRef);
+    _avatar = GetSlot(Component=ObjectCast<FrooxEngine.CommonAvatar.IAvatarObject,FrooxEngine.IComponent>(Input=_equipped));
+    switch DynamicImpulseReceiverWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Response.v2") | OnTriggered _response |> impulse {
+        if IsLocalUser(User=InitialUser) and _accepting then impulse {
+            bind _candidateWritten = (_candidate <- _response.Value).OnWritten;
+            _responses <- _responses + 1;
+        };
+    };
+    _distance = ReadDynamicValueVariable<float>(Source=_candidate,Path="PhotoOffset/Distance");
+    _enabled = ReadDynamicValueVariable<bool>(Source=_candidate,Path="PhotoOffset/Enabled");
+    _wearer = ReadDynamicObjectVariable<FrooxEngine.User>(Source=_candidate,Path="PhotoOffset/Wearer");
+    _memberOK = not IsNull<FrooxEngine.Slot>(Instance=_candidate) and GetSlotActive(Instance=_candidate) and IsChildOf(Instance=_candidate,Other=_avatar,IncludeSelf=false);
+    _typedOK = _memberOK and _distance.FoundValue and _enabled.FoundValue and _wearer.FoundValue and _wearer.Value == InitialUser;
+    _invalid = if Valid then Valid <- false;
+    _publishValid = if not Valid then Valid <- true;
+    _publishCandidate = if CandidateWitness != _candidate then (switch (CandidateWitness <- _candidate) | OnWritten |> _publishValid | OnFail |> _invalid) else _publishValid;
+    _publishEnabled = if Enabled != _enabled.Value then (switch (Enabled <- _enabled.Value) | OnWritten |> _publishCandidate | OnFail |> _invalid) else _publishCandidate;
+    _publishDistance = if Distance != _distance.Value then (switch (Distance <- _distance.Value) | OnWritten |> _publishEnabled | OnFail |> _invalid) else _publishEnabled;
+    _publish = if Distance != _distance.Value or Enabled != _enabled.Value or CandidateWitness != _candidate or not Valid then
+        (switch (Valid <- false) | OnWritten |> _publishDistance);
+    _discover = impulse {
+        bind _clearCandidate = (_candidate <- NullSlot).OnWritten;
+        bind _clearCount = (_responses <- 0).OnWritten;
+        bind _open = (_accepting <- true).OnWritten;
+        bind _request = DynamicImpulseTriggerWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Request.v2",TargetHierarchy=_avatar,ExcludeDisabled=true,Value=SelfRoot).Next;
+        bind _close = (_accepting <- false).OnWritten;
+        if CountWitness != _request.TriggeredCount then CountWitness <- _request.TriggeredCount;
+        if AvatarWitness != _avatar then AvatarWitness <- _avatar;
+        if _request.TriggeredCount == 1 and _responses == 1 and _typedOK then _publish else _invalid;
+    };
+    _tick = if Run and not IsNull<FrooxEngine.Slot>(Instance=_avatar) then _discover else _invalid;
+    LocalUpdate(OnUpdate=if IsLocalUser(User=InitialUser) then _tick);
+}

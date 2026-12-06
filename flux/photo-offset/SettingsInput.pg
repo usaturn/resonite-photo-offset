@@ -1,0 +1,43 @@
+module SettingsInput
+// ButtonEvents keeps the original local processing user. Only SettingsActions writes saved settings.
+in SelfRoot: FrooxEngine.Slot
+in Wearer: FrooxEngine.User
+in PanelOpen: bool
+in Distance: float
+in Enabled: bool
+in Menu: FrooxEngine.ContextMenuItemSource element
+in Toggle: FrooxEngine.UIX.Button element
+in Reset: FrooxEngine.UIX.Button element
+in Close: FrooxEngine.UIX.Button element
+in Pointer: FrooxEngine.UIX.Button element
+out MenuEnabled: bool
+out CanvasEnabled: bool
+out BlockInteractions: bool
+out SliderValue: float
+out ToggleText: string
+where {
+    _active = ActiveUserRootUser(UserRoot=GetActiveUserRoot(Instance=SelfRoot));
+    _allowed = not IsNull<FrooxEngine.User>(Instance=Wearer) and IsLocalUser(User=Wearer) and _active == Wearer and GetSlotActive(Instance=SelfRoot);
+    MenuEnabled = _allowed;
+    CanvasEnabled = _allowed and PanelOpen;
+    BlockInteractions = not _allowed;
+    SliderValue = Distance;
+    ToggleText = if Enabled then "補正 ON" else "補正 OFF";
+    _open = DynamicImpulseTriggerWithValue<int>(Tag="Tools.PhotoOffset.UI.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=1);
+    _toggle = DynamicImpulseTriggerWithValue<int>(Tag="Tools.PhotoOffset.UI.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=2);
+    _reset = DynamicImpulseTriggerWithValue<int>(Tag="Tools.PhotoOffset.UI.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=3);
+    _close = DynamicImpulseTriggerWithValue<int>(Tag="Tools.PhotoOffset.UI.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=4);
+    _menuButton = as<FrooxEngine.IButton>(Menu);
+    _toggleButton = as<FrooxEngine.IButton>(Toggle);
+    _resetButton = as<FrooxEngine.IButton>(Reset);
+    _closeButton = as<FrooxEngine.IButton>(Close);
+    _pointerButton = as<FrooxEngine.IButton>(Pointer);
+    ButtonEvents(Button=asDrivenGlobal(_menuButton),Pressed=_open);
+    ButtonEvents(Button=asDrivenGlobal(_toggleButton),Pressed=_toggle);
+    ButtonEvents(Button=asDrivenGlobal(_resetButton),Pressed=_reset);
+    ButtonEvents(Button=asDrivenGlobal(_closeButton),Pressed=_close);
+    // The concrete Button overlays the visual track; never cast Slider to IButton.
+    switch ButtonEvents(Button=asDrivenGlobal(_pointerButton))
+    | Pressed _press |> DynamicImpulseTriggerWithValue<float>(Tag="Tools.PhotoOffset.Distance.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=Clamp01_Float(N=Unpack_Float2(V=_press.NormalizedPoint).X) * 0.30)
+    | Pressing _drag |> DynamicImpulseTriggerWithValue<float>(Tag="Tools.PhotoOffset.Distance.v1",TargetHierarchy=SelfRoot,ExcludeDisabled=true,Value=Clamp01_Float(N=Unpack_Float2(V=_drag.NormalizedPoint).X) * 0.30);
+}

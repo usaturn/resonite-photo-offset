@@ -1,0 +1,1188 @@
+{
+  "schemaVersion": "1",
+  "ownership": {
+    "key": "tools-photo-offset-avatar"
+  },
+  "slot": {
+    "key": "root",
+    "name": "ResoLoop_Test_PhotoOffset_Avatar"
+  },
+  "components": [
+    {
+      "key": "object-root",
+      "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
+    },
+    {
+      "key": "settings-space",
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "PhotoOffset",
+        "OnlyDirectBinding": false
+      }
+    },
+    {
+      "key": "wearer-assigner",
+      "type": "[FrooxEngine]FrooxEngine.CommonAvatar.AvatarUserReferenceAssigner",
+      "fields": {
+        "AssignMode": "Whitelist",
+        "References": [
+          "$member:wearer.Reference"
+        ]
+      }
+    }
+  ],
+  "children": [
+    {
+      "slot": {
+        "key": "logic-slot",
+        "name": "logic"
+      },
+      "components": [
+        {
+          "key": "distance",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<float>",
+          "fields": {
+            "VariableName": "PhotoOffset/Distance"
+          },
+          "initialFields": {
+            "Value": 0.1
+          }
+        },
+        {
+          "key": "enabled",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+          "fields": {
+            "VariableName": "PhotoOffset/Enabled"
+          },
+          "initialFields": {
+            "Value": true
+          }
+        },
+        {
+          "key": "wearer",
+          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.User>",
+          "fields": {
+            "VariableName": "PhotoOffset/Wearer"
+          }
+        },
+        {
+          "key": "panel-open",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        },
+        {
+          "key": "status",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+          "initialFields": {
+            "Value": "装備待ち"
+          }
+        },
+        {
+          "key": "centimeters",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<float>"
+        },
+        {
+          "key": "self-root",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "$slot:root"
+          }
+        },
+        {
+          "key": "own-space",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.DynamicVariableSpace>",
+          "fields": {
+            "Reference": "$component:settings-space"
+          }
+        },
+        {
+          "key": "menu-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.ContextMenuItemSource>",
+          "fields": {
+            "Reference": "$component:menu"
+          }
+        },
+        {
+          "key": "format-distance",
+          "type": "[FrooxEngine]FrooxEngine.ValueTextFormatDriver<float>",
+          "fields": {
+            "Source": "$member:centimeters.Value",
+            "Text": "$member:distance-display-text.Content",
+            "Format": "{0:0.0} cm"
+          }
+        },
+        {
+          "key": "status-display-copy",
+          "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>",
+          "fields": {
+            "Source": "$member:status.Value",
+            "Target": "$member:status-display-text.Content",
+            "WriteBack": false
+          }
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "settings-actions-slot",
+            "name": "settings-actions"
+          }
+        },
+        {
+          "slot": {
+            "key": "settings-presentation-slot",
+            "name": "settings-presentation"
+          }
+        },
+        {
+          "slot": {
+            "key": "settings-input-slot",
+            "name": "settings-input"
+          }
+        },
+        {
+          "slot": {
+            "key": "avatar-settings-slot",
+            "name": "avatar-settings"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "menu-slot",
+        "name": "menu"
+      },
+      "components": [
+        {
+          "key": "menu",
+          "type": "[FrooxEngine]FrooxEngine.ContextMenuItemSource",
+          "fields": {
+            "Label": "撮影位置",
+            "CloseMenuOnPress": true
+          },
+          "initialFields": {
+            "Enabled": false
+          }
+        },
+        {
+          "key": "menu-registration",
+          "type": "[FrooxEngine]FrooxEngine.RootContextMenuItem",
+          "fields": {
+            "Item": "$component:menu"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "assets-slot",
+        "name": "assets"
+      },
+      "components": [],
+      "children": [
+        {
+          "slot": {
+            "key": "front-material-slot",
+            "name": "front-material"
+          },
+          "components": [
+            {
+              "key": "front-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "OffsetFactor": 1,
+                "OffsetUnits": 100
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "rear-material-slot",
+            "name": "rear-material"
+          },
+          "components": [
+            {
+              "key": "rear-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_UnlitMaterial",
+              "fields": {
+                "ZWrite": "On",
+                "ZTest": "LessOrEqual",
+                "OffsetFactor": 1,
+                "OffsetUnits": 100,
+                "Sidedness": "Back"
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "font-slot",
+            "name": "font"
+          },
+          "components": [
+            {
+              "key": "font-chain",
+              "type": "[FrooxEngine]FrooxEngine.FontChain",
+              "fields": {
+                "MainFont": "$component:font-poppins-medium",
+                "FallbackFonts": [
+                  "$component:font-noto-sans-medium",
+                  "$component:font-noto-sans-symbols2-regular",
+                  "$component:font-noto-sans-math-regular",
+                  "$component:font-noto-emoji-regular",
+                  "$component:font-noto-sans-cjk-jp-medium",
+                  "$component:font-noto-sans-thai-regular"
+                ]
+              }
+            },
+            {
+              "key": "font-poppins-medium",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///fcff04f4bec2b3636f05ed894dc1f9a752c4cb587ee49857ec7a82abaf6ca016.ttf"
+              }
+            },
+            {
+              "key": "font-noto-sans-medium",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///8c1dc004996029f804283dd398ca2a05d4d33ebcba5c0d25ea13fd2026572279.ttf"
+              }
+            },
+            {
+              "key": "font-noto-sans-symbols2-regular",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///4cac521169034ddd416c6deffe2eb16234863761837df677a910697ec5babd25.ttf"
+              }
+            },
+            {
+              "key": "font-noto-sans-math-regular",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///b4a1dfdbfa13b4755e5eac20cb25c1d17ed5a745ceb89639595e8cf45a2b1e07.ttf"
+              }
+            },
+            {
+              "key": "font-noto-emoji-regular",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///cd07743a4c93d8da929afdd28c1d368f11da478a1093146a13610081c2a58440.ttf"
+              }
+            },
+            {
+              "key": "font-noto-sans-cjk-jp-medium",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///bcda0bcc22bab28ea4fedae800bfbf9ec76d71cc3b9f851779a35b7e438a839d.otf"
+              }
+            },
+            {
+              "key": "font-noto-sans-thai-regular",
+              "type": "[FrooxEngine]FrooxEngine.StaticFont",
+              "identityFields": [
+                "URL"
+              ],
+              "fields": {
+                "URL": "resdb:///9aee503e8c9126e238639973a7eb7830ae02b4aed2a8f453b0f86300c2b5a9af.ttf"
+              }
+            }
+          ]
+        },
+        {
+          "slot": {
+            "key": "text-material-slot",
+            "name": "text-material"
+          },
+          "components": [
+            {
+              "key": "text-material",
+              "type": "[FrooxEngine]FrooxEngine.UI_TextUnlitMaterial",
+              "fields": {
+                "Sidedness": "Front"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "panel",
+        "name": "panel",
+        "position": [
+          0.35,
+          1.25,
+          0.7
+        ],
+        "managedFields": [
+          "scale"
+        ]
+      },
+      "components": [
+        {
+          "key": "panel-root",
+          "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
+        },
+        {
+          "key": "panel-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "$slot:panel"
+          }
+        }
+      ],
+      "children": [
+        {
+          "slot": {
+            "key": "canvas",
+            "name": "canvas",
+            "scale": [
+              0.001,
+              0.001,
+              0.001
+            ]
+          },
+          "components": [
+            {
+              "key": "canvas-rect",
+              "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+              "fields": {
+                "AnchorMin": [
+                  0,
+                  0
+                ],
+                "AnchorMax": [
+                  1,
+                  1
+                ],
+                "OffsetMin": [
+                  0,
+                  0
+                ],
+                "OffsetMax": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "key": "canvas-component",
+              "type": "[FrooxEngine]FrooxEngine.UIX.Canvas",
+              "fields": {
+                "Size": [
+                  540,
+                  400
+                ],
+                "PixelScale": 0.001,
+                "AcceptRemoteTouch": true,
+                "AcceptPhysicalTouch": true
+              },
+              "initialFields": {
+                "Enabled": false,
+                "BlockAllInteractions": true
+              }
+            }
+          ],
+          "children": [
+            {
+              "slot": {
+                "key": "background-slot",
+                "name": "background"
+              },
+              "components": [
+                {
+                  "key": "background-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "background-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.045,
+                      0.065,
+                      0.09,
+                      1
+                    ],
+                    "Material": "$component:front-material",
+                    "InteractionTarget": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "rear-slot",
+                "name": "rear"
+              },
+              "components": [
+                {
+                  "key": "rear-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "rear-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.045,
+                      0.065,
+                      0.09,
+                      1
+                    ],
+                    "Material": "$component:rear-material",
+                    "InteractionTarget": false
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "title-slot",
+                "name": "title"
+              },
+              "components": [
+                {
+                  "key": "title-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0.85
+                    ],
+                    "AnchorMax": [
+                      1,
+                      1
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "title-text",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Content": "撮影位置",
+                    "Size": 31,
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "InteractionTarget": false,
+                    "Color": [
+                      0.92,
+                      0.96,
+                      1,
+                      1
+                    ],
+                    "Font": "$component:font-chain",
+                    "Materials": [
+                      "$component:text-material"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "status-display-slot",
+                "name": "status-display"
+              },
+              "components": [
+                {
+                  "key": "status-display-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0.73
+                    ],
+                    "AnchorMax": [
+                      1,
+                      0.85
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "status-display-text",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 22,
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "InteractionTarget": false,
+                    "Color": [
+                      0.92,
+                      0.96,
+                      1,
+                      1
+                    ],
+                    "Font": "$component:font-chain",
+                    "Materials": [
+                      "$component:text-material"
+                    ]
+                  },
+                  "initialFields": {
+                    "Content": "装備待ち"
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "distance-display-slot",
+                "name": "distance-display"
+              },
+              "components": [
+                {
+                  "key": "distance-display-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0,
+                      0.4
+                    ],
+                    "AnchorMax": [
+                      1,
+                      0.53
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "distance-display-text",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Size": 26,
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "InteractionTarget": false,
+                    "Color": [
+                      0.92,
+                      0.96,
+                      1,
+                      1
+                    ],
+                    "Font": "$component:font-chain",
+                    "Materials": [
+                      "$component:text-material"
+                    ]
+                  },
+                  "initialFields": {
+                    "Content": "10.0 cm"
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "save-note-slot",
+                "name": "save-note"
+              },
+              "components": [
+                {
+                  "key": "save-note-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.02,
+                      0.02
+                    ],
+                    "AnchorMax": [
+                      0.98,
+                      0.12
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "save-note-text",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                  "fields": {
+                    "Content": "調整後は通常のアバター保存が必要です",
+                    "Size": 19,
+                    "HorizontalAlign": "Center",
+                    "VerticalAlign": "Middle",
+                    "InteractionTarget": false,
+                    "Color": [
+                      0.92,
+                      0.96,
+                      1,
+                      1
+                    ],
+                    "Font": "$component:font-chain",
+                    "Materials": [
+                      "$component:text-material"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "toggle-slot",
+                "name": "toggle"
+              },
+              "components": [
+                {
+                  "key": "toggle-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.05,
+                      0.57
+                    ],
+                    "AnchorMax": [
+                      0.95,
+                      0.71
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "toggle-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.12,
+                      0.28,
+                      0.38,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "toggle-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "toggle-label-slot",
+                    "name": "toggle-label"
+                  },
+                  "components": [
+                    {
+                      "key": "toggle-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "toggle-label-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Size": 22,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "InteractionTarget": false,
+                        "Color": [
+                          0.92,
+                          0.96,
+                          1,
+                          1
+                        ],
+                        "Font": "$component:font-chain",
+                        "Materials": [
+                          "$component:text-material"
+                        ]
+                      },
+                      "initialFields": {
+                        "Content": "補正 ON / OFF"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "reset-slot",
+                "name": "reset"
+              },
+              "components": [
+                {
+                  "key": "reset-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.05,
+                      0.17
+                    ],
+                    "AnchorMax": [
+                      0.67,
+                      0.31
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "reset-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.12,
+                      0.28,
+                      0.38,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "reset-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "reset-label-slot",
+                    "name": "reset-label"
+                  },
+                  "components": [
+                    {
+                      "key": "reset-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "reset-label-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Content": "初期値復帰（10 cm）",
+                        "Size": 22,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "InteractionTarget": false,
+                        "Color": [
+                          0.92,
+                          0.96,
+                          1,
+                          1
+                        ],
+                        "Font": "$component:font-chain",
+                        "Materials": [
+                          "$component:text-material"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "close-slot",
+                "name": "close"
+              },
+              "components": [
+                {
+                  "key": "close-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.71,
+                      0.17
+                    ],
+                    "AnchorMax": [
+                      0.95,
+                      0.31
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "close-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.12,
+                      0.28,
+                      0.38,
+                      1
+                    ]
+                  }
+                },
+                {
+                  "key": "close-button",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "SendSlotEvents": true
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "close-label-slot",
+                    "name": "close-label"
+                  },
+                  "components": [
+                    {
+                      "key": "close-label-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "AnchorMin": [
+                          0,
+                          0
+                        ],
+                        "AnchorMax": [
+                          1,
+                          1
+                        ],
+                        "OffsetMin": [
+                          0,
+                          0
+                        ],
+                        "OffsetMax": [
+                          0,
+                          0
+                        ]
+                      }
+                    },
+                    {
+                      "key": "close-label-text",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Text",
+                      "fields": {
+                        "Content": "閉じる",
+                        "Size": 22,
+                        "HorizontalAlign": "Center",
+                        "VerticalAlign": "Middle",
+                        "InteractionTarget": false,
+                        "Color": [
+                          0.92,
+                          0.96,
+                          1,
+                          1
+                        ],
+                        "Font": "$component:font-chain",
+                        "Materials": [
+                          "$component:text-material"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "$recipe": "slider",
+              "$with": {
+                "key": "distance",
+                "rect": {
+                  "AnchorMin": [
+                    0.09,
+                    0.34
+                  ],
+                  "AnchorMax": [
+                    0.91,
+                    0.4
+                  ],
+                  "OffsetMin": [
+                    0,
+                    0
+                  ],
+                  "OffsetMax": [
+                    0,
+                    0
+                  ]
+                },
+                "min": 0,
+                "max": 0.3,
+                "initial": 0.1,
+                "direction": "Horizontal",
+                "anchorOffset": [
+                  0,
+                  0.5
+                ],
+                "handle": "handle-rect"
+              },
+              "components": [
+                {
+                  "key": "slider-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0.2,
+                      0.3,
+                      0.4,
+                      1
+                    ],
+                    "InteractionTarget": false
+                  }
+                }
+              ],
+              "children": [
+                {
+                  "slot": {
+                    "key": "handle-slot",
+                    "name": "handle"
+                  },
+                  "components": [
+                    {
+                      "key": "handle-rect",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                      "fields": {
+                        "OffsetMin": [
+                          -8,
+                          -13
+                        ],
+                        "OffsetMax": [
+                          8,
+                          13
+                        ]
+                      }
+                    },
+                    {
+                      "key": "handle-image",
+                      "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                      "fields": {
+                        "Tint": [
+                          0.3,
+                          0.85,
+                          0.9,
+                          1
+                        ],
+                        "InteractionTarget": false
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": {
+                "key": "distance-pointer-slot",
+                "name": "distance-pointer"
+              },
+              "components": [
+                {
+                  "key": "distance-pointer-rect",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+                  "fields": {
+                    "AnchorMin": [
+                      0.09,
+                      0.34
+                    ],
+                    "AnchorMax": [
+                      0.91,
+                      0.4
+                    ],
+                    "OffsetMin": [
+                      0,
+                      0
+                    ],
+                    "OffsetMax": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "key": "distance-pointer-image",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Image",
+                  "fields": {
+                    "Tint": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "InteractionTarget": true
+                  }
+                },
+                {
+                  "key": "distance-pointer",
+                  "type": "[FrooxEngine]FrooxEngine.UIX.Button",
+                  "fields": {
+                    "PassThroughHorizontalMovement": false,
+                    "PassThroughVerticalMovement": false,
+                    "SendSlotEvents": true,
+                    "ColorDrivers": [
+                      {
+                        "ColorDrive": "$member:distance-pointer-image.Tint",
+                        "TintColorMode": "Explicit",
+                        "NormalColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "HighlightColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "PressColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "DisabledColor": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

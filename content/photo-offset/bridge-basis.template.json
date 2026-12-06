@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1",
+  "ownership": {
+    "key": "TEMPLATE"
+  },
+  "slot": {
+    "key": "basis-root",
+    "name": "TEMPLATE",
+    "parent": "TEMPLATE",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "managedFields": []
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "offset-slot",
+        "name": "MetricOffset",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "managedFields": []
+      },
+      "children": [
+        {
+          "slot": {
+            "key": "basis-slot",
+            "name": "ReplacementBasis",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "managedFields": []
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "key": "basis-object-root",
+      "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
+    }
+  ]
+}

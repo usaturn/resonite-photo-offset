@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "1",
+  "ownership": {
+    "key": "TEMPLATE"
+  },
+  "slot": {
+    "key": "native-root",
+    "name": "TEMPLATE",
+    "parent": "Root"
+  },
+  "children": [
+    {
+      "slot": {
+        "key": "initial-user-slot",
+        "name": "initial-user"
+      },
+      "components": [
+        {
+          "key": "initial-user",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.User>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "equipped-ref-slot",
+        "name": "equipped-ref"
+      },
+      "components": [
+        {
+          "key": "equipped-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncRef<[FrooxEngine]FrooxEngine.CommonAvatar.IAvatarObject>>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "source-ref-slot",
+        "name": "source-ref"
+      },
+      "components": [
+        {
+          "key": "source-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.SyncRef<[FrooxEngine]FrooxEngine.Slot>>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "baseline-slot",
+        "name": "baseline"
+      },
+      "components": [
+        {
+          "key": "baseline",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "preview-slot",
+        "name": "preview"
+      },
+      "components": [
+        {
+          "key": "preview",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "view-slot",
+        "name": "view"
+      },
+      "components": [
+        {
+          "key": "view",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "timer-slot",
+        "name": "timer"
+      },
+      "components": [
+        {
+          "key": "timer",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.IValue<bool>>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "self-root-slot",
+        "name": "self-root"
+      },
+      "components": [
+        {
+          "key": "self-root",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "$slot:native-root"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "null-slot-slot",
+        "name": "null-slot"
+      },
+      "components": [
+        {
+          "key": "null-slot",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "replacement-slot",
+        "name": "replacement"
+      },
+      "components": [
+        {
+          "key": "replacement",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "avatar-witness-slot",
+        "name": "avatar-witness"
+      },
+      "components": [
+        {
+          "key": "avatar-witness",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "candidate-witness-slot",
+        "name": "candidate-witness"
+      },
+      "components": [
+        {
+          "key": "candidate-witness",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "before-ref-slot",
+        "name": "before-ref"
+      },
+      "components": [
+        {
+          "key": "before-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "after-ref-slot",
+        "name": "after-ref"
+      },
+      "components": [
+        {
+          "key": "after-ref",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>"
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "count-witness-slot",
+        "name": "count-witness"
+      },
+      "components": [
+        {
+          "key": "count-witness",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<int>",
+          "initialFields": {
+            "Value": -1
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "valid-slot",
+        "name": "valid"
+      },
+      "components": [
+        {
+          "key": "valid",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "distance-slot",
+        "name": "distance"
+      },
+      "components": [
+        {
+          "key": "distance",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<float>",
+          "initialFields": {
+            "Value": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "enabled-slot",
+        "name": "enabled"
+      },
+      "components": [
+        {
+          "key": "enabled",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "run-slot",
+        "name": "run"
+      },
+      "components": [
+        {
+          "key": "run",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": true
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "stop-slot",
+        "name": "stop"
+      },
+      "components": [
+        {
+          "key": "stop",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "status-slot",
+        "name": "status"
+      },
+      "components": [
+        {
+          "key": "status",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<string>",
+          "initialFields": {
+            "Value": "UNINITIALIZED"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "cleanup-slot",
+        "name": "cleanup"
+      },
+      "components": [
+        {
+          "key": "cleanup",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "mode-ok-slot",
+        "name": "mode-ok"
+      },
+      "components": [
+        {
+          "key": "mode-ok",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<bool>",
+          "initialFields": {
+            "Value": false
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "offset-slot",
+        "name": "offset"
+      },
+      "components": [
+        {
+          "key": "offset",
+          "type": "[FrooxEngine]FrooxEngine.ValueField<float3>",
+          "initialFields": {
+            "Value": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "owner-root-slot",
+        "name": "owner-root"
+      },
+      "components": [
+        {
+          "key": "owner-root",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceField<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Reference": "TEMPLATE"
+          }
+        }
+      ]
+    },
+    {
+      "slot": {
+        "key": "status-publish-slot",
+        "name": "status-publish"
+      },
+      "components": [
+        {
+          "key": "published-status",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<string>",
+          "fields": {
+            "VariableName": "PhotoOffsetBridge/Status"
+          }
+        },
+        {
+          "key": "published-candidate",
+          "type": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "VariableName": "PhotoOffsetBridge/Candidate"
+          }
+        },
+        {
+          "key": "published-valid",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<bool>",
+          "fields": {
+            "VariableName": "PhotoOffsetBridge/Valid"
+          }
+        },
+        {
+          "key": "published-count",
+          "type": "[FrooxEngine]FrooxEngine.DynamicValueVariable<int>",
+          "fields": {
+            "VariableName": "PhotoOffsetBridge/Count"
+          }
+        },
+        {
+          "key": "publish-status-copy",
+          "type": "[FrooxEngine]FrooxEngine.ValueCopy<string>",
+          "fields": {
+            "Source": "$member:status.Value",
+            "Target": "$member:published-status.Value",
+            "WriteBack": false
+          }
+        },
+        {
+          "key": "publish-candidate-copy",
+          "type": "[FrooxEngine]FrooxEngine.ReferenceCopy<[FrooxEngine]FrooxEngine.Slot>",
+          "fields": {
+            "Source": "$member:candidate-witness.Reference",
+            "Target": "$member:published-candidate.Reference",
+            "WriteBack": false
+          }
+        },
+        {
+          "key": "publish-valid-copy",
+          "type": "[FrooxEngine]FrooxEngine.ValueCopy<bool>",
+          "fields": {
+            "Source": "$member:valid.Value",
+            "Target": "$member:published-valid.Value",
+            "WriteBack": false
+          }
+        },
+        {
+          "key": "publish-count-copy",
+          "type": "[FrooxEngine]FrooxEngine.ValueCopy<int>",
+          "fields": {
+            "Source": "$member:count-witness.Value",
+            "Target": "$member:published-count.Value",
+            "WriteBack": false
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "key": "status-space",
+      "type": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "fields": {
+        "SpaceName": "PhotoOffsetBridge",
+        "OnlyDirectBinding": true
+      }
+    },
+    {
+      "key": "offset-copy",
+      "type": "[FrooxEngine]FrooxEngine.ValueCopy<float3>",
+      "fields": {
+        "Source": "$member:offset.Value",
+        "Target": "TEMPLATE",
+        "WriteBack": false
+      }
+    },
+    {
+      "key": "bridge-object-root",
+      "type": "[FrooxEngine]FrooxEngine.ObjectRoot"
+    }
+  ]
+}

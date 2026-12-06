@@ -1,0 +1,12 @@
+module AvatarSettingsDuplicate
+in Wearer: FrooxEngine.User
+in SelfRoot: FrooxEngine.Slot
+in OwnSpace: FrooxEngine.DynamicVariableSpace
+in SpaceName: string
+where {
+    _ownSpaceOK = not IsNull<FrooxEngine.DynamicVariableSpace>(Instance=OwnSpace) and GetSlot(Component=ObjectCast<FrooxEngine.DynamicVariableSpace,FrooxEngine.IComponent>(Input=OwnSpace)) == SelfRoot and SpaceName == "PhotoOffset";
+    switch DynamicImpulseReceiverWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Request.v2") | OnTriggered _request |> impulse {
+        if _ownSpaceOK and IsLocalUser(User=Wearer) and GetSlotActive(Instance=SelfRoot) and not IsNull<FrooxEngine.Slot>(Instance=_request.Value) then
+            DynamicImpulseTriggerWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Response.v2",TargetHierarchy=_request.Value,ExcludeDisabled=true,Value=SelfRoot);
+    };
+}

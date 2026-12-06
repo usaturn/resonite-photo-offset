@@ -1,0 +1,58 @@
+module SettingsActions
+// Commands execute on the originating user. Shared setting writes require the active wearer.
+// SelfRoot is the saved module root; it must be below the active wearer root.
+// Open-time VIEW placement (2026-11-04 pose-fix): ONLY the closed->open edge of command 1, under the
+// existing wearer/local/activeSelfRoot guard, samples the local wearer VIEW once and moves the OWNED
+// panel (IsChildOf other=SelfRoot, IncludeSelf=false). Global rotation is the snapshot view rotation;
+// the UIX content face is local -Z, so the panel front faces the wearer. Offset is expressed in UI
+// metres at the active user-root scale and multiplied by UserRootGlobalScale. Scale/Enabled/Distance,
+// close/toggle/reset semantics, no head-chase, no per-frame pose writes, no view/camera mutation.
+in SelfRoot: FrooxEngine.Slot
+in Wearer: FrooxEngine.User
+in Panel: FrooxEngine.Slot
+in Distance: float mutable
+in Enabled: bool mutable
+out PanelOpen: bool
+where {
+    // Per-user Store is transient and is not serialized with avatar settings.
+    store _panel: bool;
+    _active = ActiveUserRootUser(UserRoot=GetActiveUserRoot(Instance=SelfRoot));
+    _allowed = not IsNull<FrooxEngine.User>(Instance=Wearer) and IsLocalUser(User=Wearer) and _active == Wearer and GetSlotActive(Instance=SelfRoot);
+    // Ownership gate for placement: a non-null Panel that is a proper descendant of SelfRoot.
+    // Root itself and external targets are refused (Part 2 of the pose-fix ruling).
+    _panelOK = not IsNull<FrooxEngine.Slot>(Instance=Panel) and IsChildOf(Instance=Panel,Other=SelfRoot,IncludeSelf=false);
+    // View getters are world/global space (IL-proven: World.UpdateLocalUserOutputPositions writes
+    // World.LocalUserViewPosition/Rotation from Slot.get_GlobalPosition()/get_GlobalRotation()).
+    _viewPos = ViewPosition();
+    _viewRot = ViewRotation();
+    _scale = UserRootGlobalScale(UserRoot=GetActiveUserRoot(Instance=SelfRoot));
+    _poseValid = not IsNaN_Float3(Value=_viewPos) and not IsInfinity_Float3(Value=_viewPos)
+        and not IsNaN_FloatQ(Value=_viewRot) and not IsInfinity_FloatQ(Value=_viewRot)
+        and not IsNaN_Float(Value=_scale) and not IsInfinity_Float(Value=_scale) and _scale > 0.0;
+    PanelOpen = _allowed and _panel;
+    FireOnLocalValueChange<bool>(Value=_allowed,OnChange=if not _allowed then _panel <- false);
+    switch DynamicImpulseReceiverWithValue<int>(Tag="Tools.PhotoOffset.UI.v1") | OnTriggered _command |> impulse {
+        if _allowed then impulse {
+            // Command 1 is the toggle: opened -> closed stays the raw toggle write.
+            // Closed -> open first places the OWNED panel in the sampled view (fail-closed:
+            // an invalid view pose, non-finite/out-of-range scale or an unowned target must not
+            // write outside the owned hierarchy or open a stale offscreen panel), then opens.
+            if _command.Value == 1 then impulse {
+                if _panel then _panel <- false
+                else impulse {
+                    if _panelOK and _poseValid then impulse {
+                        bind _placed = SetGlobalPositionRotation(Instance=Panel,Position=(_viewPos + (_viewRot * Pack_Float3(X=0.0f,Y=0.0f - 0.10f,Z=1.20f)) * _scale),Rotation=_viewRot).Next;
+                        bind _opened = (_panel <- true).OnWritten;
+                    };
+                };
+            };
+            if _command.Value == 2 then Enabled <- not Enabled;
+            if _command.Value == 3 then Distance <- 0.10;
+            if _command.Value == 4 then _panel <- false;
+        };
+    };
+    switch DynamicImpulseReceiverWithValue<float>(Tag="Tools.PhotoOffset.Distance.v1") | OnTriggered _distance |> impulse {
+        // Both comparisons are required: NaN/infinities and out-of-range requests must not be applied.
+        if _allowed and _distance.Value >= 0.0 and _distance.Value <= 0.30 then Distance <- _distance.Value;
+    };
+}

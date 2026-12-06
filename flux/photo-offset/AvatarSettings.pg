@@ -1,0 +1,53 @@
+module AvatarSettings
+in Wearer: FrooxEngine.User
+in SelfRoot: FrooxEngine.Slot
+in OwnSpace: FrooxEngine.DynamicVariableSpace
+in SpaceName: string
+in Enabled: bool
+out Status: string
+where {
+    // Runtime status only. Per-user Store is not networked and is not saved with the avatar settings;
+    // Status is a local Drive. Neither path writes Distance/Enabled or any helper field.
+    store _bridge: FrooxEngine.Slot;
+    store _seen: double;
+    store _settled: double;
+    _ownSpaceOK = not IsNull<FrooxEngine.DynamicVariableSpace>(Instance=OwnSpace) and GetSlot(Component=ObjectCast<FrooxEngine.DynamicVariableSpace,FrooxEngine.IComponent>(Input=OwnSpace)) == SelfRoot and SpaceName == "PhotoOffset";
+    // Helper publication (read-only copies on the helper root, namespace PhotoOffsetBridge).
+    _status = ReadDynamicObjectVariable<string>(Source=_bridge,Path="PhotoOffsetBridge/Status");
+    _candidate = ReadDynamicObjectVariable<FrooxEngine.Slot>(Source=_bridge,Path="PhotoOffsetBridge/Candidate");
+    _valid = ReadDynamicValueVariable<bool>(Source=_bridge,Path="PhotoOffsetBridge/Valid");
+    _count = ReadDynamicValueVariable<int>(Source=_bridge,Path="PhotoOffsetBridge/Count");
+    _transitional = _status.Value == "APPLY_PENDING" or _status.Value == "RESTORE_PENDING" or _status.Value == "UNINITIALIZED";
+    // This must stay the only Request.v2 receiver in the avatar: the helper requires TriggeredCount == 1.
+    switch DynamicImpulseReceiverWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Request.v2") | OnTriggered _request |> impulse {
+        if _ownSpaceOK and IsLocalUser(User=Wearer) and GetSlotActive(Instance=SelfRoot) and not IsNull<FrooxEngine.Slot>(Instance=_request.Value) then
+            DynamicImpulseTriggerWithObject<FrooxEngine.Slot>(Tag="Tools.PhotoOffset.Response.v2",TargetHierarchy=_request.Value,ExcludeDisabled=true,Value=SelfRoot);
+        // After the unchanged response: remember which helper asked this wearer, and when (local Store only).
+        if IsLocalUser(User=Wearer) and not IsNull<FrooxEngine.Slot>(Instance=_request.Value) then impulse {
+            bind _recorded = (_bridge <- _request.Value).OnWritten;
+            bind _stamped = (_seen <- WorldTimeDouble()).OnWritten;
+            if _status.FoundValue and not _transitional then _settled <- WorldTimeDouble();
+        };
+    };
+    _now = WorldTimeDouble();
+    _active = ActiveUserRootUser(UserRoot=GetActiveUserRoot(Instance=SelfRoot));
+    _allowed = not IsNull<FrooxEngine.User>(Instance=Wearer) and IsLocalUser(User=Wearer) and _active == Wearer and GetSlotActive(Instance=SelfRoot);
+    // The helper sends a Request every update while it serves this avatar; older than 1 s means no helper.
+    _fresh = not IsNull<FrooxEngine.Slot>(Instance=_bridge) and _now - _seen <= 1.0d;
+    _published = _status.FoundValue and _candidate.FoundValue and _valid.FoundValue and _count.FoundValue;
+    _failed = _status.Value == "APPLY_FAILED" or _status.Value == "RESTORE_FAILED";
+    // A pending write that is not read back within 1 s is not treated as OFF or applied.
+    _stuck = _transitional and _now - _settled > 1.0d;
+    _competing = _status.Value == "CONFLICT" or (not _valid.Value and _count.Value > 1);
+    // "適用中" only for: APPLIED, helper Valid, accepted candidate is this module, fresh Request (plus wearer/ON).
+    Status = if not _allowed then "装備待ち"
+        else if not _fresh then "初期接続が必要"
+        else if not _published or _failed or _stuck then "接続できません"
+        else if _competing then "他の補正が使用中"
+        else if not Enabled then "OFF"
+        else if not _valid.Value then "接続できません"
+        else if _candidate.Value != SelfRoot then "他の補正が使用中"
+        else if _status.Value == "APPLIED" then "適用中"
+        else if _status.Value == "RESTORED" or _transitional then "OFF"
+        else "接続できません";
+}

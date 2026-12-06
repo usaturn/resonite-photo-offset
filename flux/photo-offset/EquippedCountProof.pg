@@ -1,0 +1,18 @@
+module EquippedSettings
+in EquippedRef: FrooxEngine.SyncRef<FrooxEngine.CommonAvatar.IAvatarObject>
+in OwnerRoot: FrooxEngine.Slot
+in AvatarWitness: FrooxEngine.Slot mutable
+in CountWitness: int mutable
+in Probe: bool
+where {
+    _equipped = ReferenceTarget<FrooxEngine.CommonAvatar.IAvatarObject>(Reference=EquippedRef);
+    _component = ObjectCast<FrooxEngine.CommonAvatar.IAvatarObject,FrooxEngine.IComponent>(Input=_equipped);
+    _avatar = GetSlot(Component=_component);
+    _owner = GetActiveUser(Instance=OwnerRoot);
+    _discover = impulse {
+        bind _trigger = DynamicImpulseTrigger(Tag="Tools.PhotoOffset.Settings.v1",TargetHierarchy=_avatar,ExcludeDisabled=true).Next;
+        bind _countWritten = (CountWitness <- _trigger.TriggeredCount).OnWritten;
+        AvatarWitness <- _avatar;
+    };
+    FireOnTrue(OnlyForUser=_owner,Condition=Probe,OnChanged=if not IsNull<FrooxEngine.Slot>(Instance=_avatar) then _discover);
+}
